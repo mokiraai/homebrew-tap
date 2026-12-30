@@ -1,6 +1,6 @@
 cask "code" do
-  version "4.2.0"
-  sha256 "be2863db25ee5fff1cc7b7b4ea9f80c60671b70166b77f423626dd5ba7ef81a7"
+  version "4.3.0"
+  sha256 "2070764a928f239729d47e06d50256515d5f49cf8ee02cf1203287c8e733152f"
 
   url "https://updates.mokira.ai/code/releases/#{version}/Mokira-Code.pkg"
   name "Mokira Code"
