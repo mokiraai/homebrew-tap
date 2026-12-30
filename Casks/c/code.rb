@@ -1,6 +1,6 @@
 cask "code" do
-  version "4.3.0"
-  sha256 "2070764a928f239729d47e06d50256515d5f49cf8ee02cf1203287c8e733152f"
+  version "4.4.0"
+  sha256 "8aa1e1bbbfb4f188b41182f5827a70d8a8efa0aaeac06c6a16dbad9cb5ae0832"
 
   url "https://updates.mokira.ai/code/releases/#{version}/Mokira-Code.pkg"
   name "Mokira Code"
@@ -10,25 +10,28 @@ cask "code" do
   depends_on arch: :arm64
   depends_on macos: :sequoia
 
-  pkg "Mokira-Code.pkg"
-  binary "/Library/Application Support/Mokira Code/bin/mokira"
+  # The CLI includes a connector with a stricter minimum than Sequoia.
+  if (os_version && os_version < "15.5") || caskroom_path.to_s != "/opt/homebrew/Caskroom/code"
+    disable! date: "2026-12-30", because: "requires macOS 15.5 or later and Apple Silicon Homebrew in /opt/homebrew"
+  end
 
-  # Forget the PATH receipt separately: pkgutil cleanup would also try to
-  # remove its shared install directory when /etc/paths.d is otherwise empty.
-  uninstall script:  {
-              executable:   "/usr/sbin/pkgutil",
-              args:         ["--forget", "ai.mokira.code.path"],
-              sudo:         true,
-              must_succeed: false,
-            },
-            pkgutil: "^ai\\.mokira\\.code$",
-            delete:  ["/Library/Application Support/Mokira Code", "/private/etc/paths.d/mokira-code"]
+  preflight_steps do
+    run "/usr/sbin/spctl", args: ["--assess", "--type", "install", "{{staged_path}}/Mokira-Code.pkg"]
+    # Homebrew replays preflight against the restored stage on rollback.
+    unless_path_exists "expanded" do
+      run "/usr/sbin/pkgutil", args: ["--expand-full", "{{staged_path}}/Mokira-Code.pkg", "{{staged_path}}/expanded"]
+    end
+    run "/usr/bin/codesign",
+        args: ["--verify", "--strict", '-R=anchor apple generic and certificate leaf[subject.OU] = "P582J992UM" and identifier "ai.mokira.code.cli"',
+               "{{staged_path}}/expanded/code-component.pkg/Payload/bin/mokira"]
+  end
+
+  binary "expanded/code-component.pkg/Payload/bin/mokira"
 
   caveats <<~EOS
-    Requires macOS 15.5 or later (enforced by the native installer).
-    Open a new Terminal window after installation to refresh PATH.
+    Requires macOS 15.5 or later.
     Run mokira, or join your team's mesh with mokira join '<invite>'.
-    Installation requires administrator authorization for shared networking.
+    First launch may request administrator authorization for Mesh networking.
     Removing Code retains Amesh services, enrollment, models and your data.
   EOS
 end
