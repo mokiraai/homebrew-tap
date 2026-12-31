@@ -1,12 +1,13 @@
 cask "code" do
-  version "4.4.0"
-  sha256 "8aa1e1bbbfb4f188b41182f5827a70d8a8efa0aaeac06c6a16dbad9cb5ae0832"
+  version "4.5.0"
+  sha256 "2605ca3e4e2991b38794e0ea79a7cd93c93bc09764f3810bb17e0db8deb0f4cd"
 
   url "https://updates.mokira.ai/code/releases/#{version}/Mokira-Code.pkg"
   name "Mokira Code"
   desc "AI coding agent for the terminal with shared Amesh networking"
   homepage "https://mokira.ai/"
 
+  depends_on cask: "mokiraai/tap/mokira-mesh"
   depends_on arch: :arm64
   depends_on macos: :sequoia
 
@@ -24,14 +25,20 @@ cask "code" do
     run "/usr/bin/codesign",
         args: ["--verify", "--strict", '-R=anchor apple generic and certificate leaf[subject.OU] = "P582J992UM" and identifier "ai.mokira.code.cli"',
                "{{staged_path}}/expanded/code-component.pkg/Payload/bin/mokira"]
+    run "/bin/echo", args: ["Updating shared Mesh services may briefly interrupt local models."], print_stdout: true
   end
 
+  pkg "Mokira-Code.pkg", choices: [
+    { "choiceIdentifier" => "code", "choiceAttribute" => "selected", "attributeSetting" => 0 },
+    { "choiceIdentifier" => "code-path", "choiceAttribute" => "selected", "attributeSetting" => 0 },
+  ]
   binary "expanded/code-component.pkg/Payload/bin/mokira"
+  uninstall script: { executable: "/usr/bin/true", sudo: false }
 
   caveats <<~EOS
     Requires macOS 15.5 or later.
     Run mokira, or join your team's mesh with mokira join '<invite>'.
-    First launch may request administrator authorization for Mesh networking.
+    Mesh setup runs during installation.
     Removing Code retains Amesh services, enrollment, models and your data.
   EOS
 end
