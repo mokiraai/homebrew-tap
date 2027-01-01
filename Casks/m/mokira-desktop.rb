@@ -1,6 +1,6 @@
 cask "mokira-desktop" do
-  version "0.14.0"
-  sha256 "e564fb817c2beafe4836f2ef7e2c06a45e3a8f3a973aee07e51b82cbaf84a798"
+  version "0.15.0"
+  sha256 "b04bd188415f98b864661f940d0b519c6bde3a871e9879701b1faf58054cb31b"
 
   url "https://updates.mokira.ai/desktop/releases/#{version}/Mokira-Desktop.pkg"
   name "Mokira Desktop"
