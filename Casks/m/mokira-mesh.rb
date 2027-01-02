@@ -1,6 +1,6 @@
 cask "mokira-mesh" do
-  version "1.6.0"
-  sha256 "dd4e4ec1b2098a550d7597f97ffa665f745b777f2f9e1c07f4738b6cff37bcfb"
+  version "1.7.0"
+  sha256 "a7fb9c2a8036e7a826f72b4580288c035a7ff52930b1680d72574aace007fe0c"
 
   url "https://updates.mokira.ai/mesh/releases/#{version}/Mokira-Mesh.pkg"
   name "Mokira Mesh"
