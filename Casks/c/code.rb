@@ -1,10 +1,10 @@
 cask "code" do
-  version "4.7.0"
-  sha256 "e434549d17128a98effa0416d0e0cb363585755afcedb0e0dc13f21b4d1f908f"
+  version "4.9.0"
+  sha256 "ec56d67778539b789abbf1dc23c929b5ec354e21a423f5e9c595fecacc00edff"
 
   url "https://updates.mokira.ai/code/releases/#{version}/Mokira-Code.pkg"
   name "Mokira Code"
-  desc "AI coding agent for the terminal with shared Amesh networking"
+  desc "AI coding agent for the terminal with shared Mokira Mesh"
   homepage "https://mokira.ai/"
 
   depends_on cask: "mokiraai/tap/mokira-mesh"
@@ -25,7 +25,7 @@ cask "code" do
     run "/usr/bin/codesign",
         args: ["--verify", "--strict", '-R=anchor apple generic and certificate leaf[subject.OU] = "P582J992UM" and identifier "ai.mokira.code.cli"',
                "{{staged_path}}/expanded/code-component.pkg/Payload/bin/mokira"]
-    run "/bin/echo", args: ["Updating shared Mesh services may briefly interrupt local models."], print_stdout: true
+    run "/bin/echo", args: ["Code and Desktop share Mokira Mesh. macOS needs administrator approval for its background model and network services. Updates may briefly interrupt local models in both apps."], print_stdout: true
   end
 
   pkg "Mokira-Code.pkg", choices: [
@@ -37,8 +37,14 @@ cask "code" do
 
   caveats <<~EOS
     Requires macOS 15.5 or later.
-    Run mokira, or join your team's mesh with mokira join '<invite>'.
-    Mesh setup runs during installation.
-    Removing Code retains Amesh services, enrollment, models and your data.
+    Press Command-Space, type Terminal and press Return.
+    Type cd followed by a space, drag your project folder from Finder
+    into Terminal and press Return. Then type mokira and press Return.
+    Try asking Code "Explain this project in three sentences."
+    Check where your question and project context will go before sending.
+
+    If you see "command not found", try /opt/homebrew/bin/mokira
+    in the same folder. Removing Code keeps Mesh, memberships, models
+    and your data.
   EOS
 end
